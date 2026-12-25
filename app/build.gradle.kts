@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -7,6 +9,31 @@ plugins {
     alias(libs.plugins.androidx.room)
 }
 
+val signingProps = Properties().apply {
+    val localProps = rootProject.file("keystore.properties")
+    val userProps = file("${System.getProperty("user.home")}/.blocked-signing/keystore.properties")
+    val source = when {
+        localProps.exists() -> localProps
+        userProps.exists() -> userProps
+        else -> null
+    }
+    source?.inputStream()?.use { load(it) }
+}
+
+val releaseStoreFilePath: String? = System.getenv("RELEASE_STORE_FILE")
+    ?: signingProps.getProperty("storeFile")
+val releaseStorePassword: String? = System.getenv("RELEASE_STORE_PASSWORD")
+    ?: signingProps.getProperty("storePassword")
+val releaseKeyAlias: String? = System.getenv("RELEASE_KEY_ALIAS")
+    ?: signingProps.getProperty("keyAlias")
+val releaseKeyPassword: String? = System.getenv("RELEASE_KEY_PASSWORD")
+    ?: signingProps.getProperty("keyPassword")
+val hasReleaseSigning: Boolean = !releaseStoreFilePath.isNullOrBlank() &&
+    file(releaseStoreFilePath).exists() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "com.blocked.app"
     compileSdk = 36
@@ -15,10 +42,30 @@ android {
         applicationId = "com.blocked.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Reproducible build compatibility for F-Droid / IzzyOnDroid
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -27,7 +74,11 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

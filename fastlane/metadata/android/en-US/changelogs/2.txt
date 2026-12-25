@@ -1,0 +1,4 @@
+- Removed QUERY_ALL_PACKAGES in favour of scoped package visibility (<queries>)
+- Added release signing (RSA-4096 v1/v2/v3) and R8 minification/resource shrinking
+- Disabled dependenciesInfo for reproducible F-Droid/IzzyOnDroid builds
+- Added Apache-2.0 LICENSE, PRIVACY.md, SECURITY.md, CI/CD workflows, and store metadata

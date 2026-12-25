@@ -1,6 +1,7 @@
 package com.blocked.app.data.repository
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
@@ -27,18 +28,52 @@ class InstalledAppsRepository @Inject constructor(
 ) {
     private val pm: PackageManager get() = context.packageManager
 
+    /**
+     * Queries user-launchable applications via scoped `<queries>` launcher intent
+     * (no `QUERY_ALL_PACKAGES` permission required).
+     */
     suspend fun loadInstalledApps(includeSystem: Boolean = false): List<InstalledAppInfo> =
         withContext(Dispatchers.IO) {
-            val packages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
+            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.queryIntentActivities(
+                    launcherIntent,
+                    PackageManager.ResolveInfoFlags.of(0),
+                )
             } else {
                 @Suppress("DEPRECATION")
-                pm.getInstalledApplications(0)
+                pm.queryIntentActivities(launcherIntent, 0)
             }
-            packages
+
+            val seenPackages = LinkedHashMap<String, ApplicationInfo>()
+            for (resolveInfo in resolved) {
+                val appInfo = resolveInfo.activityInfo?.applicationInfo ?: continue
+                if (appInfo.packageName == context.packageName) continue
+                seenPackages.putIfAbsent(appInfo.packageName, appInfo)
+            }
+
+            // Ensure flagship supported apps remain discoverable even if launcher category differs.
+            for (pkg in FEATURE_SUPPORTED_PACKAGES) {
+                if (pkg !in seenPackages) {
+                    runCatching {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+                        } else {
+                            @Suppress("DEPRECATION")
+                            pm.getApplicationInfo(pkg, 0)
+                        }
+                    }.getOrNull()?.let { seenPackages[pkg] = it }
+                }
+            }
+
+            seenPackages.values
                 .asSequence()
-                .filter { it.packageName != context.packageName }
-                .filter { includeSystem || (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 || it.packageName in FEATURE_SUPPORTED_PACKAGES }
+                .filter {
+                    includeSystem ||
+                        (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 ||
+                        it.packageName in FEATURE_SUPPORTED_PACKAGES ||
+                        it.packageName in KNOWN_BROWSERS
+                }
                 .map { info -> toInstalledAppInfo(info) }
                 .sortedWith(
                     compareByDescending<InstalledAppInfo> { it.supportsFeatureBlocking }

@@ -1,0 +1,10 @@
+Block the behaviour, not the application.
+
+Blocked is an open-source, local-first Android app that restricts specific distracting feeds while keeping useful functionality open.
+
+• YouTube Shorts Guard — block Shorts completely or set a daily allowance while preserving regular videos, full-screen playback, subscriptions, search, and background audio.
+• Social Media Templates — Instagram Reels (keeps DMs), TikTok For You (keeps Inbox/Profile), and Reddit video feeds or selected subreddits.
+• Web & Local DNS Filtering — block explicit domains or browser URL patterns offline with local NXDOMAIN responses.
+• Whole-App Limits & Schedules — daily usage limits, overnight schedules, temporary overrides, and rule priorities.
+• Private by Design — works fully offline, no ads or trackers, no QUERY_ALL_PACKAGES, skips password fields, JSON backup export/import, and one-tap data deletion.
+• Material 3 — Light & Dark themes, English & Arabic (RTL).

@@ -16,6 +16,7 @@ local.properties
 .cxx
 *.jks
 *.keystore
+keystore.properties
 backend/sync-api/node_modules/
 backend/sync-api/dist/
 backend/sync-api/.env
