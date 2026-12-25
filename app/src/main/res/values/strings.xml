@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Blocked</string>
+    <string name="app_tagline">Block the behaviour, not the application.</string>
+
+    <!-- Accessibility & VPN Service Metadata -->
+    <string name="accessibility_service_label">Blocked Focus Engine</string>
+    <string name="accessibility_service_description">Detects only explicitly configured distracting features (such as YouTube Shorts or Instagram Reels) and restricted URLs locally on-device. Never captures passwords or private messages.</string>
+    <string name="vpn_channel_name">Local Domain Filter</string>
+    <string name="vpn_channel_desc">Status notification for Blocked\'s local on-device DNS filter.</string>
+    <string name="vpn_notification_title">Blocked Local Filter Active</string>
+    <string name="vpn_notification_body">Filtering only your configured domain rules on-device.</string>
+    <string name="vpn_notification_stop">Pause</string>
+    <string name="alert_channel_name">Engine Health Alerts</string>
+    <string name="alert_accessibility_off_title">Blocked Protection Paused</string>
+    <string name="alert_accessibility_off_body">Accessibility access is turned off. Open Blocked to resume feature-level protection.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_templates">Templates</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_enable">Enable</string>
+    <string name="action_disable">Disable</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_back">Back</string>
+    <string name="action_skip">Skip for now</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_add_rule">New Rule</string>
+    <string name="action_grant">Grant Access</string>
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+    <string name="status_active">Active</string>
+    <string name="status_inactive">Inactive</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_enabled">Enabled</string>
+    <string name="status_disabled">Disabled</string>
+    <string name="status_granted">Granted</string>
+    <string name="status_missing">Needed</string>
+    <string name="status_loading">Loading…</string>
+    <string name="badge_measured">Measured</string>
+    <string name="badge_estimated">Estimated</string>
+    <string name="badge_primary">Primary</string>
+    <string name="badge_best_effort">Best effort</string>
+    <string name="badge_network_dns">Local DNS</string>
+    <string name="badge_system_api">System API</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="seconds_short">%1$d s</string>
+
+    <!-- Onboarding -->
+    <string name="onb_step1_title">Block the behaviour,\nnot the app</string>
+    <string name="onb_step1_body">Keep YouTube lectures, subscriptions, and search. Restrict Shorts, Reels, and distractions with surgical precision.</string>
+    <string name="onb_step2_title">Local-first &amp; private\nby design</string>
+    <string name="onb_step2_body">Every blocking decision happens directly on your device—even offline. Blocked never collects passwords, private messages, or ad profiles.</string>
+    <string name="onb_step3_title">Transparent permissions</string>
+    <string name="onb_step3_body">Blocked only asks for sensitive access after explaining why. You stay in full control and can revoke any permission anytime.</string>
+    <string name="onb_disclosure_accessibility_title">Accessibility Access</string>
+    <string name="onb_disclosure_accessibility_body">Used solely to detect active restricted surfaces (like YouTube Shorts or Reels) and step you back to safe content. Password fields are always skipped.</string>
+    <string name="onb_disclosure_usage_title">Usage Access (Optional)</string>
+    <string name="onb_disclosure_usage_body">Used to measure daily app time for usage limits and the Analytics Measured section. Never leaves your device in self-control mode.</string>
+    <string name="onb_disclosure_vpn_title">Local VPN Filter (Optional)</string>
+    <string name="onb_disclosure_vpn_body">Runs an on-device DNS sinkhole for domains you explicitly block. No external DNS is required for blocked domains.</string>
+    <string name="onb_disclosure_consent">I understand how Blocked uses these permissions locally</string>
+    <string name="onb_step4_title">Enable YouTube Shorts Guard</string>
+    <string name="onb_step4_body">Create the flagship rule now so you can keep watching regular videos while Shorts are blocked automatically.</string>
+    <string name="onb_create_yt_rule">Enable YouTube Shorts Blocker</string>
+    <string name="onb_yt_rule_added">YouTube Shorts blocker is ready</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_engine_active">Protection Active</string>
+    <string name="home_engine_paused">Protection Paused</string>
+    <string name="home_engine_needs_setup">Permission Required</string>
+    <string name="home_engine_active_sub">Monitoring %1$d active rules locally on-device</string>
+    <string name="home_engine_paused_sub">Tap the switch to resume blocking</string>
+    <string name="home_engine_needs_setup_sub">Enable Accessibility Access so feature-level rules can intervene</string>
+    <string name="home_yt_card_title">YouTube Shorts Guard</string>
+    <string name="home_yt_card_sub">Blocks Shorts while keeping regular videos, search, and audio</string>
+    <string name="home_yt_configure">Configure</string>
+    <string name="home_stat_active_rules">Active rules</string>
+    <string name="home_stat_attempts_today">Blocked today</string>
+    <string name="home_stat_time_saved">Time saved today</string>
+    <string name="home_est_note">Estimated at %1$d min per blocked short-form attempt. Editable in Settings.</string>
+    <string name="home_section_active_rules">Active rules</string>
+    <string name="home_empty_rules_title">No rules configured yet</string>
+    <string name="home_empty_rules_body">Start with YouTube Shorts or pick a template to block distractions cleanly.</string>
+    <string name="home_quick_templates">Browse templates</string>
+    <string name="home_parental_banner">Parental-control mode is active (%1$s). Monitoring status is transparently visible.</string>
+
+    <!-- Applications -->
+    <string name="apps_title">Applications</string>
+    <string name="apps_search_hint">Search installed apps…</string>
+    <string name="apps_filter_all">All</string>
+    <string name="apps_filter_supported">Feature Blocking</string>
+    <string name="apps_filter_configured">Configured</string>
+    <string name="apps_filter_system">System</string>
+    <string name="apps_empty">No matching applications found.</string>
+    <string name="apps_badge_feature_ready">Feature rules ready</string>
+    <string name="apps_badge_rules_count">%1$d rule(s)</string>
+    <string name="apps_version_fmt">v%1$s</string>
+
+    <!-- YouTube Flagship Config -->
+    <string name="yt_title">YouTube Shorts Guard</string>
+    <string name="yt_installed_ver">Installed: v%1$s</string>
+    <string name="yt_not_installed">YouTube is not currently installed on this device. You can still pre-configure the rule.</string>
+    <string name="yt_enable_label">Block YouTube Shorts</string>
+    <string name="yt_enable_sub">Intervenes when Shorts player opens</string>
+    <string name="yt_mode_title">Restriction mode</string>
+    <string name="yt_mode_block_all">Block completely</string>
+    <string name="yt_mode_allowance">Daily allowance</string>
+    <string name="yt_allowance_label">Daily Shorts allowance: %1$d min</string>
+    <string name="yt_allowance_today">Measured today: %1$s used</string>
+    <string name="yt_preserved_title">Always preserved</string>
+    <string name="yt_preserved_videos">Regular video playback</string>
+    <string name="yt_preserved_fullscreen">Full-screen playback</string>
+    <string name="yt_preserved_subs">Subscriptions &amp; feed</string>
+    <string name="yt_preserved_search">Search &amp; educational lectures</string>
+    <string name="yt_preserved_audio">Background audio &amp; PiP</string>
+    <string name="yt_schedule_title">Schedule</string>
+    <string name="yt_schedule_always">Always active</string>
+    <string name="yt_schedule_custom">Custom hours</string>
+    <string name="yt_override_title">Temporary override</string>
+    <string name="yt_override_allow">Allow brief emergency override</string>
+    <string name="yt_override_duration">Override duration: %1$d min</string>
+    <string name="yt_message_label">Custom blocking message</string>
+    <string name="yt_message_hint">e.g. Watch a full lecture instead.</string>
+    <string name="yt_compat_title">Compatibility &amp; transparency</string>
+    <string name="yt_compat_body">Detection combines negative guards for regular video/search, known Shorts player view IDs (reel_recycler, reel_watch_player), and a structural fallback for YouTube updates. Home feed preview shelves are ignored. Because YouTube can change its internal UI in A/B tests or updates, verify after major YouTube updates. Does NOT block youtube.com or googlevideo.com.</string>
+    <string name="yt_default_rule_name">Block YouTube Shorts</string>
+    <string name="yt_default_message">Shorts are blocked. Regular videos, subscriptions, and search remain open.</string>
+    <string name="yt_saved_toast">YouTube Shorts rule saved</string>
+
+    <!-- App Config -->
+    <string name="app_cfg_whole_block">Block entire app</string>
+    <string name="app_cfg_daily_limit">Daily usage limit</string>
+    <string name="app_cfg_add_rule">Add rule for %1$s</string>
+    <string name="app_cfg_existing_rules">Configured rules</string>
+    <string name="app_cfg_no_rules">No rules for this application yet.</string>
+    <string name="app_cfg_browser_note">This browser supports optional URL-pattern rules (for example: youtube.com/shorts/*).</string>
+
+    <!-- Rules & Editor -->
+    <string name="rules_title">Rules</string>
+    <string name="rules_empty_title">No rules yet</string>
+    <string name="rules_empty_body">Create a custom rule or choose a ready-made template.</string>
+    <string name="rules_priority_fmt">Priority %1$d</string>
+    <string name="rules_allowance_fmt">%1$d min/day</string>
+    <string name="rules_schedule_always">Always</string>
+    <string name="rules_schedule_window">%1$02d:%2$02d–%3$02d:%4$02d</string>
+    <string name="rules_parent_managed">Parent-managed</string>
+    <string name="editor_title_new">Create Rule</string>
+    <string name="editor_title_edit">Edit Rule</string>
+    <string name="editor_name">Rule name</string>
+    <string name="editor_package">Target package name (optional)</string>
+    <string name="editor_feature">Target feature / type</string>
+    <string name="editor_method">Blocking method</string>
+    <string name="editor_enforcement">Enforcement behaviour</string>
+    <string name="editor_priority">Rule priority (0–1000)</string>
+    <string name="editor_domains">Blocked domains (comma-separated)</string>
+    <string name="editor_urls">URL patterns (comma-separated)</string>
+    <string name="editor_subreddits">Subreddits (comma-separated, e.g. memes)</string>
+    <string name="editor_exceptions">Whitelist / exceptions (comma-separated)</string>
+    <string name="editor_allowance_toggle">Enable daily usage allowance</string>
+    <string name="editor_allowance_minutes">Allowance minutes per day</string>
+    <string name="editor_override_toggle">Allow temporary override</string>
+    <string name="editor_override_minutes">Override duration (minutes)</string>
+    <string name="editor_override_max">Max overrides per day</string>
+    <string name="editor_schedule_always">Active all day, every day</string>
+    <string name="editor_start_hour">Start time</string>
+    <string name="editor_end_hour">End time</string>
+    <string name="editor_custom_message">Blocking message</string>
+    <string name="editor_validation_name">Please enter a rule name.</string>
+    <string name="editor_validation_domain">Enter at least one domain for local DNS blocking.</string>
+    <string name="editor_validation_url">Enter at least one URL pattern.</string>
+
+    <!-- Feature Labels -->
+    <string name="feature_youtube_shorts">YouTube Shorts</string>
+    <string name="feature_instagram_reels">Instagram Reels</string>
+    <string name="feature_tiktok_for_you">TikTok For You</string>
+    <string name="feature_reddit_feeds">Reddit Feeds</string>
+    <string name="feature_browser_url_pattern">Browser URL Pattern</string>
+    <string name="feature_network_domain">Network Domain (DNS)</string>
+    <string name="feature_whole_app">Whole Application</string>
+
+    <!-- Method Labels -->
+    <string name="method_accessibility_feature">Accessibility (Feature)</string>
+    <string name="method_accessibility_app">Accessibility (App)</string>
+    <string name="method_vpn_local_dns">Local VPN DNS</string>
+    <string name="method_usage_limit">Usage Limit</string>
+
+    <!-- Enforcement Labels -->
+    <string name="enforce_back_banner">Go back + banner</string>
+    <string name="enforce_safe_tab">Safe tab + banner</string>
+    <string name="enforce_overlay">Full block screen</string>
+    <string name="enforce_nxdomain">Local NXDOMAIN</string>
+
+    <!-- Templates -->
+    <string name="templates_title">Templates</string>
+    <string name="tpl_cat_social">Social Media</string>
+    <string name="tpl_cat_web">Web</string>
+    <string name="tpl_cat_apps">Applications</string>
+    <string name="tpl_cat_custom">Custom</string>
+    <string name="tpl_use">Use template</string>
+    <string name="tpl_limitation_prefix">Limitation: %1$s</string>
+    <string name="tpl_added_msg">Rule created from template</string>
+
+    <string name="tpl_yt_shorts_title">YouTube Shorts</string>
+    <string name="tpl_yt_shorts_desc">Block Shorts feed while preserving regular videos, full-screen, subscriptions, search, and background audio.</string>
+    <string name="tpl_yt_shorts_limit">Depends on YouTube UI layout IDs plus structural fallback; re-verify after major YouTube updates.</string>
+    <string name="tpl_ig_reels_title">Instagram Reels</string>
+    <string name="tpl_ig_reels_desc">Restrict Reels viewer while preserving direct messages, feed, profile, and search.</string>
+    <string name="tpl_ig_reels_limit">Instagram frequently obfuscates view IDs; relies on best-effort UI detection.</string>
+    <string name="tpl_tiktok_fyp_title">TikTok For You Feed</string>
+    <string name="tpl_tiktok_fyp_desc">Restrict the algorithmic For You tab while keeping Inbox, Profile, and permitted tabs open.</string>
+    <string name="tpl_tiktok_fyp_limit">Best-effort tab &amp; pager detection; regional app variants may behave differently.</string>
+    <string name="tpl_reddit_title">Reddit Feeds</string>
+    <string name="tpl_reddit_desc">Restrict Reddit\'s vertical video feed or selected distracting subreddits while keeping helpful communities.</string>
+    <string name="tpl_reddit_limit">Subreddit matching relies on visible header text; layout updates may affect reliability.</string>
+    <string name="tpl_web_domain_title">Specific Domain</string>
+    <string name="tpl_web_domain_desc">Block exact domains on-device via local VPN DNS sinkhole (returns NXDOMAIN offline).</string>
+    <string name="tpl_web_domain_limit">Private DNS (DoT/853), browser DoH, or hardcoded IPs can bypass UDP/53 filtering.</string>
+    <string name="tpl_web_subdomain_title">Subdomain Rule</string>
+    <string name="tpl_web_subdomain_desc">Block distracting subdomains while keeping useful subdomains accessible via allowlist exceptions.</string>
+    <string name="tpl_web_url_title">URL Pattern</string>
+    <string name="tpl_web_url_desc">Block paths like youtube.com/shorts/* inside supported browsers without blocking the whole domain.</string>
+    <string name="tpl_web_url_limit">Requires accessible address bar; unsupported browsers or incognito tabs may bypass.</string>
+    <string name="tpl_web_category_title">Website Category (Opt-in)</string>
+    <string name="tpl_web_category_desc">Explicit user-enabled domain list (e.g. gambling sites). Never enabled without consent.</string>
+    <string name="tpl_web_category_limit">Static list editable by you; DNS filtering subject to DoT/DoH limitations.</string>
+    <string name="tpl_app_whole_title">Whole Application Block</string>
+    <string name="tpl_app_whole_desc">Block launching a selected app completely during active times.</string>
+    <string name="tpl_app_system_limit">Requires Accessibility Access; OEM battery savers may pause background services.</string>
+    <string name="tpl_app_daily_title">Daily Usage Limit</string>
+    <string name="tpl_app_daily_desc">Set a daily minute allowance for an app before intervention activates.</string>
+    <string name="tpl_app_usage_limit">Requires Usage Access for accurate daily foreground totals.</string>
+    <string name="tpl_app_schedule_title">Scheduled Access</string>
+    <string name="tpl_app_schedule_desc">Restrict an app during sleep, study, or work hours including overnight windows.</string>
+    <string name="tpl_focus_title">Focus Session</string>
+    <string name="tpl_focus_desc">Temporary high-priority distraction block with optional strict override policy.</string>
+    <string name="tpl_custom_title">Custom Rule</string>
+    <string name="tpl_custom_desc">Define target app, feature, schedule, daily allowance, exceptions, and priority from scratch.</string>
+    <string name="tpl_custom_limit">Capabilities depend on the selected blocking method.</string>
+
+    <!-- Analytics -->
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_measured_section">Measured on-device</string>
+    <string name="analytics_estimated_section">Estimated impact</string>
+    <string name="analytics_attempts_today">Restricted attempts today</string>
+    <string name="analytics_trend_title">7-day restricted attempts</string>
+    <string name="analytics_app_usage_title">Today\'s foreground app usage</string>
+    <string name="analytics_usage_perm_needed">Grant Usage Access to display measured daily app time.</string>
+    <string name="analytics_no_usage">No app usage above 1 minute recorded today.</string>
+    <string name="analytics_no_events">No restricted attempts logged yet today.</string>
+    <string name="analytics_est_saved_label">Estimated time saved today</string>
+    <string name="analytics_est_explanation">Calculated as non-overridden short-form blocks × %1$d min. This is an estimate, not a directly measured duration.</string>
+    <string name="analytics_feature_usage_title">Measured feature allowance usage</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_engine">Blocking engine &amp; permissions</string>
+    <string name="settings_master_toggle">Master blocking switch</string>
+    <string name="settings_perm_accessibility">Accessibility Service</string>
+    <string name="settings_perm_usage">Usage Access</string>
+    <string name="settings_perm_vpn">Local VPN DNS Filter</string>
+    <string name="settings_perm_notifications">Notifications</string>
+    <string name="settings_perm_battery">Unrestricted battery</string>
+    <string name="settings_vpn_toggle">Run local domain filter VPN</string>
+    <string name="settings_vpn_active">Running locally</string>
+    <string name="settings_vpn_stopped">Stopped</string>
+    <string name="settings_section_appearance">Appearance &amp; language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_english">English</string>
+    <string name="lang_arabic">العربية (RTL)</string>
+    <string name="settings_est_minutes">Minutes per blocked Short (estimate)</string>
+    <string name="settings_section_privacy">Privacy &amp; data</string>
+    <string name="settings_privacy_summary">All rules, events, and preferences stay local. Blocked never reads passwords or private message contents.</string>
+    <string name="settings_export_backup">Export rules backup (JSON)</string>
+    <string name="settings_import_backup">Import rules backup (JSON)</string>
+    <string name="settings_wipe_data">Delete all local data</string>
+    <string name="settings_wipe_confirm_title">Delete all local data?</string>
+    <string name="settings_wipe_confirm_body">This permanently removes all rules, analytics history, and local settings on this device.</string>
+    <string name="settings_backup_exported">Backup exported</string>
+    <string name="settings_backup_imported">Imported %1$d rules</string>
+    <string name="settings_backup_failed">Backup error: %1$s</string>
+    <string name="settings_data_wiped">All local data deleted</string>
+    <string name="settings_section_parental">Parental-control mode (Opt-in)</string>
+    <string name="settings_parental_desc">Separate, transparent mode protected by a local PBKDF2 PIN hash. No covert tracking; child devices clearly display active monitoring.</string>
+    <string name="settings_parental_role">Current mode: %1$s</string>
+    <string name="role_self">Self-control</string>
+    <string name="role_parent">Parent</string>
+    <string name="role_child">Child (Transparent)</string>
+    <string name="settings_parental_setup">Configure parental PIN &amp; mode</string>
+    <string name="settings_parental_code">Device code: %1$s</string>
+    <string name="settings_pin_hint">4–12 digit PIN</string>
+    <string name="settings_pin_saved">Parental mode updated</string>
+    <string name="settings_pin_invalid">Enter a valid 4–12 digit PIN</string>
+    <string name="settings_section_cloud">Cloud sync (Optional Neon API)</string>
+    <string name="settings_cloud_desc">Blocking always works offline. Optionally sync rules through your HTTPS Sync API backed by Neon PostgreSQL.</string>
+    <string name="settings_cloud_enable">Enable optional cloud sync</string>
+    <string name="settings_cloud_url">HTTPS Sync API base URL</string>
+    <string name="settings_cloud_token">Bearer token</string>
+    <string name="settings_cloud_sync_now">Sync now</string>
+    <string name="settings_cloud_saved">Cloud sync settings saved</string>
+    <string name="settings_cloud_not_configured">Sync not configured — offline mode active</string>
+    <string name="settings_cloud_synced">Synced: %1$d pushed, %2$d pulled</string>
+    <string name="settings_cloud_offline">Offline or sync error: %1$s</string>
+    <string name="settings_section_troubleshooting">Troubleshooting</string>
+    <string name="settings_trouble_body">1. On Android 13+, sideloaded APKs require enabling \"Allow restricted settings\" in App Info before turning on Accessibility.\n2. Exclude Blocked from aggressive battery optimization so OEM task killers do not stop protection.\n3. Disable Private DNS if local VPN domain rules are bypassed by DoT.</string>
+    <string name="settings_open_app_info">Open App Info</string>
+
+    <!-- Intervention -->
+    <string name="intervention_default_message">This feature is restricted by your active focus rule.</string>
+    <string name="intervention_back_to_safe">Return safely</string>
+    <string name="intervention_override_minutes">Allow %1$d min</string>
+    <string name="intervention_reason_prefix">Reason: %1$s</string>
+    <string name="intervention_remaining_overrides">Temporary override available</string>
+</resources>
