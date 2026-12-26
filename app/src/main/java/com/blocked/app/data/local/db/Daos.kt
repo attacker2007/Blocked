@@ -109,6 +109,9 @@ interface AnalyticsDao {
     @Query("SELECT measured_seconds FROM feature_usage_daily WHERE date_key = :dateKey AND rule_id = :ruleId LIMIT 1")
     suspend fun getMeasuredSeconds(dateKey: String, ruleId: String): Int?
 
+    @Query("DELETE FROM feature_usage_daily WHERE date_key = :dateKey AND rule_id = :ruleId")
+    suspend fun deleteDailyUsageForRule(dateKey: String, ruleId: String)
+
     @Insert
     suspend fun insertOverride(session: OverrideSessionEntity)
 

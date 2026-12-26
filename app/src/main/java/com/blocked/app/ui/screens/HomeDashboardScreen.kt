@@ -47,6 +47,7 @@ import com.blocked.app.ui.components.label
 import com.blocked.app.ui.theme.BlockedTheme
 import com.blocked.app.ui.theme.LocalBlockedColors
 import com.blocked.app.ui.viewmodel.DashboardUiState
+import com.blocked.engine.evaluator.TimerMilestoneHelper
 import com.blocked.engine.model.BlockingMethod
 import com.blocked.engine.model.BlockingRule
 import com.blocked.engine.model.TargetFeature
@@ -287,6 +288,19 @@ fun HomeDashboardScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                if (rule.dailyAllowance.enabled && rule.dailyAllowance.limitSeconds > 0) {
+                                    val used = state.todayFeatureUsage.firstOrNull { it.ruleId == rule.id }?.measuredSeconds ?: 0
+                                    val remaining = (rule.dailyAllowance.limitSeconds - used).coerceAtLeast(0)
+                                    Spacer(Modifier.height(4.dp))
+                                    StatusPill(
+                                        text = stringResource(
+                                            R.string.home_timer_pill_fmt,
+                                            TimerMilestoneHelper.formatDuration(remaining),
+                                        ),
+                                        containerColor = semantic.warningContainer,
+                                        contentColor = semantic.onWarningContainer,
+                                    )
+                                }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Switch(

@@ -310,4 +310,26 @@
     <string name="intervention_override_minutes">السماح %1$d د</string>
     <string name="intervention_reason_prefix">السبب: %1$s</string>
     <string name="intervention_remaining_overrides">يتوفر تجاوز مؤقت</string>
+
+    <string name="toast_blocked_fmt">تم الحظر: %1$s — %2$s</string>
+    <string name="toast_timer_expired_fmt">انتهى الوقت: اكتمل مؤقت %1$s اليومي</string>
+    <string name="toast_timer_remaining_fmt">%1$s: تبقى %2$s اليوم</string>
+    <string name="toast_timer_warning_min">%1$s: تبقى دقيقة واحدة اليوم</string>
+    <string name="toast_timer_warning_sec">%1$s: تبقى 15 ثانية اليوم</string>
+    <string name="toast_override_granted_fmt">تجاوز مؤقت نشط: %1$s (%2$d د)</string>
+    <string name="timer_mode_daily">مؤقت يومي</string>
+    <string name="timer_presets_label">خيارات سريعة</string>
+    <string name="timer_used_of_limit">المستخدم اليوم: %1$s / %2$s (المتبقي %3$s)</string>
+    <string name="timer_reset_today">إعادة تعيين مؤقت اليوم</string>
+    <string name="timer_reset_done">تمت إعادة تعيين المؤقت</string>
+    <string name="timer_saved_msg">تم حفظ مؤقت %1$s (%2$d د/يوم)</string>
+    <string name="home_timer_pill_fmt">متبقي %1$s</string>
+    <string name="app_cfg_quick_timer_title">مؤقت يومي سريع</string>
+    <string name="app_cfg_quick_timer_sub">إيقاف وتنبيه عند انتهاء الوقت اليومي لـ %1$s</string>
+    <string name="app_cfg_set_timer_btn">تعيين مؤقت %1$d د/يوم</string>
+    <string name="app_cfg_block_app_btn">حظر التطبيق بالكامل بدلاً من ذلك</string>
+    <string name="app_cfg_timer_rule_name">مؤقت %1$s</string>
+    <string name="app_cfg_block_rule_name">حظر %1$s</string>
+    <string name="app_cfg_timer_default_msg">انتهى المؤقت اليومي لـ %1$s لهذا اليوم.</string>
+    <string name="app_cfg_block_default_msg">%1$s محظور بواسطة قاعدتك النشطة.</string>
 </resources>

@@ -22,6 +22,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -46,6 +47,7 @@ import com.blocked.app.data.repository.RuleRepository
 import com.blocked.app.ui.components.BlockedCard
 import com.blocked.app.ui.components.CompatibilityBadge
 import com.blocked.app.ui.theme.LocalBlockedColors
+import com.blocked.engine.evaluator.TimerMilestoneHelper
 import com.blocked.engine.model.BlockingMethod
 import com.blocked.engine.model.BlockingRule
 import com.blocked.engine.model.CompatibilityTier
@@ -62,6 +64,7 @@ fun YouTubeConfigScreen(
     existingRule: BlockingRule?,
     youtubeAppInfo: InstalledAppInfo?,
     usedSecondsToday: Int,
+    onResetTimerToday: (String) -> Unit,
     onSave: (BlockingRule) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -191,11 +194,27 @@ fun YouTubeConfigScreen(
                         FilterChip(
                             selected = useAllowance,
                             onClick = { useAllowance = true },
-                            label = { Text(stringResource(R.string.yt_mode_allowance)) },
+                            label = { Text(stringResource(R.string.timer_mode_daily)) },
                         )
                     }
                     if (useAllowance) {
                         Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.timer_presets_label),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(5, 10, 15, 20, 30).forEach { preset ->
+                                FilterChip(
+                                    selected = allowanceMinutes == preset,
+                                    onClick = { allowanceMinutes = preset },
+                                    label = { Text(stringResource(R.string.minutes_short, preset)) },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = stringResource(R.string.yt_allowance_label, allowanceMinutes),
                             style = MaterialTheme.typography.bodyMedium,
@@ -205,16 +224,24 @@ fun YouTubeConfigScreen(
                             onValueChange = { allowanceMinutes = it.roundToInt() },
                             valueRange = 1f..60f,
                         )
-                        val formattedUsed = if (usedSecondsToday >= 60) {
-                            stringResource(R.string.minutes_short, usedSecondsToday / 60)
-                        } else {
-                            stringResource(R.string.seconds_short, usedSecondsToday)
-                        }
+                        val limitSec = allowanceMinutes * 60
+                        val remainingSec = (limitSec - usedSecondsToday).coerceAtLeast(0)
                         Text(
-                            text = stringResource(R.string.yt_allowance_today, formattedUsed),
+                            text = stringResource(
+                                R.string.timer_used_of_limit,
+                                TimerMilestoneHelper.formatDuration(usedSecondsToday),
+                                TimerMilestoneHelper.formatDuration(limitSec),
+                                TimerMilestoneHelper.formatDuration(remainingSec),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (existingRule != null && usedSecondsToday > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(onClick = { onResetTimerToday(existingRule.id) }) {
+                                Text(stringResource(R.string.timer_reset_today))
+                            }
+                        }
                     }
                 }
             }

@@ -1,0 +1,3 @@
+- Added localized Toast notifications on blocks, timer entry, 1m/15s warnings, timer expiry, and overrides
+- Upgraded daily allowances into real-time 1-second foreground countdown timers
+- Added Quick Daily Timer presets, live used/remaining readouts, and Reset Today's Timer buttons

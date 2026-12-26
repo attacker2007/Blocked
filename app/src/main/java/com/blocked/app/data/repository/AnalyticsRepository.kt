@@ -100,6 +100,10 @@ class AnalyticsRepository @Inject constructor(
         )
     }
 
+    suspend fun resetDailyUsage(ruleId: String) {
+        analyticsDao.deleteDailyUsageForRule(todayKey(), ruleId)
+    }
+
     suspend fun grantTemporaryOverride(
         ruleId: String,
         durationMinutes: Int,

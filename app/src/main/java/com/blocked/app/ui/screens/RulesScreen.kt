@@ -52,6 +52,7 @@ import com.blocked.app.ui.components.EmptyStatePanel
 import com.blocked.app.ui.components.StatusPill
 import com.blocked.app.ui.components.label
 import com.blocked.app.ui.theme.LocalBlockedColors
+import com.blocked.engine.evaluator.TimerMilestoneHelper
 import com.blocked.engine.model.BlockingMethod
 import com.blocked.engine.model.BlockingRule
 import com.blocked.engine.model.DailyAllowance
@@ -67,6 +68,7 @@ import kotlin.math.roundToInt
 @Composable
 fun RulesScreen(
     rules: List<BlockingRule>,
+    usedSecondsByRuleId: Map<String, Int>,
     onToggleRule: (String, Boolean) -> Unit,
     onEditRule: (String) -> Unit,
     onCreateRule: () -> Unit,
@@ -163,8 +165,13 @@ fun RulesScreen(
                                     contentColor = semantic.onInfoContainer,
                                 )
                                 if (rule.dailyAllowance.enabled && rule.dailyAllowance.limitSeconds > 0) {
+                                    val used = usedSecondsByRuleId[rule.id] ?: 0
+                                    val remaining = (rule.dailyAllowance.limitSeconds - used).coerceAtLeast(0)
                                     StatusPill(
-                                        text = stringResource(R.string.rules_allowance_fmt, rule.dailyAllowance.limitSeconds / 60),
+                                        text = stringResource(
+                                            R.string.home_timer_pill_fmt,
+                                            TimerMilestoneHelper.formatDuration(remaining),
+                                        ),
                                         containerColor = semantic.warningContainer,
                                         contentColor = semantic.onWarningContainer,
                                     )
@@ -326,6 +333,46 @@ fun RuleEditorScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+            }
+
+            item {
+                BlockedCard {
+                    Text(stringResource(R.string.yt_mode_title), style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = !allowanceEnabled,
+                            onClick = { allowanceEnabled = false },
+                            label = { Text(stringResource(R.string.yt_mode_block_all)) },
+                        )
+                        FilterChip(
+                            selected = allowanceEnabled,
+                            onClick = { allowanceEnabled = true },
+                            label = { Text(stringResource(R.string.timer_mode_daily)) },
+                        )
+                    }
+                    if (allowanceEnabled) {
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(5, 15, 30, 60).forEach { preset ->
+                                FilterChip(
+                                    selected = allowanceMinutes == preset.toString(),
+                                    onClick = { allowanceMinutes = preset.toString() },
+                                    label = { Text(stringResource(R.string.minutes_short, preset)) },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = allowanceMinutes,
+                            onValueChange = { allowanceMinutes = it.filter(Char::isDigit) },
+                            label = { Text(stringResource(R.string.editor_allowance_minutes)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
 

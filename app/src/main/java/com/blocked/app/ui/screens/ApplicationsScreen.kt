@@ -32,8 +32,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -56,7 +58,9 @@ import com.blocked.app.ui.components.EmptyStatePanel
 import com.blocked.app.ui.components.StatusPill
 import com.blocked.app.ui.components.label
 import com.blocked.app.ui.theme.LocalBlockedColors
+import com.blocked.engine.evaluator.TimerMilestoneHelper
 import com.blocked.engine.model.BlockingRule
+import kotlin.math.roundToInt
 
 @Composable
 fun ApplicationsScreen(
@@ -220,12 +224,17 @@ fun AppConfigScreen(
     packageName: String,
     appInfo: InstalledAppInfo?,
     rules: List<BlockingRule>,
+    usedSecondsByRuleId: Map<String, Int>,
+    onQuickSetTimer: (String, String, Int) -> Unit,
+    onQuickBlockApp: (String, String) -> Unit,
+    onResetTimerToday: (String) -> Unit,
     onEditRule: (String) -> Unit,
     onCreateRuleForApp: (String, String) -> Unit,
     onBack: () -> Unit,
 ) {
     val label = appInfo?.label ?: packageName
     val semantic = LocalBlockedColors.current
+    var timerMinutes by remember { mutableIntStateOf(15) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -260,7 +269,49 @@ fun AppConfigScreen(
                 }
             }
             item {
-                Button(
+                BlockedCard {
+                    Text(
+                        text = stringResource(R.string.app_cfg_quick_timer_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.app_cfg_quick_timer_sub, label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(listOf(5, 15, 30, 45, 60)) { preset ->
+                            FilterChip(
+                                selected = timerMinutes == preset,
+                                onClick = { timerMinutes = preset },
+                                label = { Text(stringResource(R.string.minutes_short, preset)) },
+                            )
+                        }
+                    }
+                    Slider(
+                        value = timerMinutes.toFloat(),
+                        onValueChange = { timerMinutes = it.roundToInt() },
+                        valueRange = 1f..120f,
+                    )
+                    Button(
+                        onClick = { onQuickSetTimer(packageName, label, timerMinutes) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.app_cfg_set_timer_btn, timerMinutes))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { onQuickBlockApp(packageName, label) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.app_cfg_block_app_btn))
+                    }
+                }
+            }
+            item {
+                OutlinedButton(
                     onClick = { onCreateRuleForApp(packageName, label) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -285,6 +336,7 @@ fun AppConfigScreen(
                 }
             } else {
                 items(rules, key = { it.id }) { rule ->
+                    val usedSec = usedSecondsByRuleId[rule.id] ?: 0
                     BlockedCard(modifier = Modifier.clickable { onEditRule(rule.id) }) {
                         Text(rule.name, style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -292,6 +344,26 @@ fun AppConfigScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (rule.dailyAllowance.enabled && rule.dailyAllowance.limitSeconds > 0) {
+                            val remaining = (rule.dailyAllowance.limitSeconds - usedSec).coerceAtLeast(0)
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.timer_used_of_limit,
+                                    TimerMilestoneHelper.formatDuration(usedSec),
+                                    TimerMilestoneHelper.formatDuration(rule.dailyAllowance.limitSeconds),
+                                    TimerMilestoneHelper.formatDuration(remaining),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            if (usedSec > 0) {
+                                Spacer(Modifier.height(6.dp))
+                                OutlinedButton(onClick = { onResetTimerToday(rule.id) }) {
+                                    Text(stringResource(R.string.timer_reset_today))
+                                }
+                            }
+                        }
                     }
                 }
             }

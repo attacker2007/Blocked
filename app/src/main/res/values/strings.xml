@@ -326,4 +326,27 @@
     <string name="intervention_override_minutes">Allow %1$d min</string>
     <string name="intervention_reason_prefix">Reason: %1$s</string>
     <string name="intervention_remaining_overrides">Temporary override available</string>
+
+    <!-- Toasts & Timers -->
+    <string name="toast_blocked_fmt">Blocked: %1$s — %2$s</string>
+    <string name="toast_timer_expired_fmt">Time\'s up: %1$s daily timer reached</string>
+    <string name="toast_timer_remaining_fmt">%1$s: %2$s left today</string>
+    <string name="toast_timer_warning_min">%1$s: 1 min left today</string>
+    <string name="toast_timer_warning_sec">%1$s: 15s left today</string>
+    <string name="toast_override_granted_fmt">Override active: %1$s (%2$d min)</string>
+    <string name="timer_mode_daily">Daily timer</string>
+    <string name="timer_presets_label">Quick presets</string>
+    <string name="timer_used_of_limit">Used today: %1$s / %2$s (%3$s left)</string>
+    <string name="timer_reset_today">Reset today\'s timer</string>
+    <string name="timer_reset_done">Daily timer reset</string>
+    <string name="timer_saved_msg">Daily timer saved for %1$s (%2$d min/day)</string>
+    <string name="home_timer_pill_fmt">%1$s left</string>
+    <string name="app_cfg_quick_timer_title">Quick daily timer</string>
+    <string name="app_cfg_quick_timer_sub">Pause and notify when your daily time for %1$s hits zero</string>
+    <string name="app_cfg_set_timer_btn">Set %1$d min/day timer</string>
+    <string name="app_cfg_block_app_btn">Block entire app instead</string>
+    <string name="app_cfg_timer_rule_name">%1$s Timer</string>
+    <string name="app_cfg_block_rule_name">Block %1$s</string>
+    <string name="app_cfg_timer_default_msg">Daily timer for %1$s is up for today.</string>
+    <string name="app_cfg_block_default_msg">%1$s is blocked by your active rule.</string>
 </resources>

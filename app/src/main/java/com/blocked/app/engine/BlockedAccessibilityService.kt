@@ -2,18 +2,23 @@ package com.blocked.app.engine
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
-import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
 import com.blocked.app.R
 import com.blocked.app.data.local.prefs.BlockedPreferencesRepository
 import com.blocked.app.data.repository.AnalyticsRepository
 import com.blocked.app.data.repository.RuleRepository
 import com.blocked.app.ui.InterventionActivity
 import com.blocked.engine.evaluator.BlockingEngine
+import com.blocked.engine.evaluator.TimerMilestone
+import com.blocked.engine.evaluator.TimerMilestoneHelper
 import com.blocked.engine.model.BlockDecision
 import com.blocked.engine.model.BlockingRule
+import com.blocked.engine.model.DetectionMatch
 import com.blocked.engine.model.EnforcementBehaviour
 import com.blocked.engine.model.EvaluationContext
 import com.blocked.engine.model.OverrideGrant
@@ -23,12 +28,15 @@ import com.blocked.engine.model.UiTreeSnapshot
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicBoolean
@@ -43,6 +51,7 @@ class BlockedAccessibilityService : AccessibilityService() {
     @Inject lateinit var preferencesRepository: BlockedPreferencesRepository
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var overlayController: BlockingOverlayController
 
     @Volatile private var cachedRules: List<BlockingRule> = emptyList()
@@ -50,11 +59,20 @@ class BlockedAccessibilityService : AccessibilityService() {
     @Volatile private var masterEnabled: Boolean = true
     @Volatile private var estimatedMinutesPerShort: Int = 5
 
+    @Volatile private var currentForegroundPackage: String? = null
     @Volatile private var lastEvaluatedAtMs: Long = 0L
     @Volatile private var lastEnforcedAtMs: Long = 0L
     @Volatile private var lastEnforcedRuleId: String? = null
-    @Volatile private var lastTrackedRuleId: String? = null
-    @Volatile private var lastTrackedAtMs: Long = 0L
+
+    @Volatile private var activeTimerJob: Job? = null
+    @Volatile private var activeTimerRuleId: String? = null
+    @Volatile private var activeTimerPackage: String? = null
+    @Volatile private var lastTimerEntryToastRuleId: String? = null
+    @Volatile private var lastTimerEntryToastAtMs: Long = 0L
+
+    private var activeToast: Toast? = null
+    private var lastToastText: String? = null
+    private var lastToastAtMs: Long = 0L
 
     private val isEvaluating = AtomicBoolean(false)
 
@@ -70,6 +88,7 @@ class BlockedAccessibilityService : AccessibilityService() {
             preferencesRepository.preferences.collectLatest { prefs ->
                 masterEnabled = prefs.masterBlockingEnabled
                 estimatedMinutesPerShort = prefs.estimatedMinutesPerShortBlock
+                if (!masterEnabled) stopActiveTimer()
             }
         }
         serviceScope.launch {
@@ -84,8 +103,16 @@ class BlockedAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName || pkg in IGNORED_PACKAGES) return
 
+        currentForegroundPackage = pkg
+        if (activeTimerPackage != null && activeTimerPackage != pkg) {
+            stopActiveTimer()
+        }
+
         val rules = cachedRules
-        if (rules.isEmpty() || !blockingEngine.shouldInspectPackage(pkg, rules)) return
+        if (rules.isEmpty() || !blockingEngine.shouldInspectPackage(pkg, rules)) {
+            stopActiveTimer()
+            return
+        }
 
         val now = System.currentTimeMillis()
         if (now - lastEvaluatedAtMs < EVENT_THROTTLE_MS) return
@@ -121,19 +148,26 @@ class BlockedAccessibilityService : AccessibilityService() {
                 )
 
                 when (val decision = blockingEngine.evaluate(rules, snapshot, context)) {
-                    BlockDecision.Allow -> Unit
+                    BlockDecision.Allow -> stopActiveTimer()
 
-                    is BlockDecision.AllowTemporarily -> Unit
+                    is BlockDecision.AllowTemporarily -> stopActiveTimer()
 
                     is BlockDecision.AllowAndTrackUsage -> {
-                        trackAllowanceUsage(decision.rule, pkg, now)
+                        ensureTimerRunning(
+                            rule = decision.rule,
+                            pkg = pkg,
+                            match = decision.match,
+                            initialUsedSeconds = decision.usedSeconds,
+                            initialRemainingSeconds = decision.remainingSeconds,
+                        )
                     }
 
                     is BlockDecision.Block -> {
+                        stopActiveTimer()
                         if (now - lastEnforcedAtMs >= ENFORCEMENT_COOLDOWN_MS || lastEnforcedRuleId != decision.rule.id) {
                             lastEnforcedAtMs = now
                             lastEnforcedRuleId = decision.rule.id
-                            enforceBlock(decision, nodeMap)
+                            enforceBlock(decision, nodeMap, isTimerExpiry = decision.rule.dailyAllowance.enabled)
                         }
                     }
                 }
@@ -143,25 +177,108 @@ class BlockedAccessibilityService : AccessibilityService() {
         }
     }
 
-    private suspend fun trackAllowanceUsage(rule: BlockingRule, pkg: String, nowMs: Long) {
-        val elapsedSec = if (lastTrackedRuleId == rule.id && nowMs - lastTrackedAtMs in 500L..10_000L) {
-            ((nowMs - lastTrackedAtMs) / 1000L).toInt().coerceAtLeast(1)
-        } else {
-            1
+    private fun ensureTimerRunning(
+        rule: BlockingRule,
+        pkg: String,
+        match: DetectionMatch,
+        initialUsedSeconds: Int,
+        initialRemainingSeconds: Int,
+    ) {
+        if (activeTimerRuleId == rule.id && activeTimerPackage == pkg && activeTimerJob?.isActive == true) {
+            return
         }
-        lastTrackedRuleId = rule.id
-        lastTrackedAtMs = nowMs
-        analyticsRepository.incrementMeasuredFeatureSeconds(
-            ruleId = rule.id,
-            packageName = pkg,
-            feature = rule.targetFeature,
-            deltaSeconds = elapsedSec,
-        )
+        stopActiveTimer()
+        activeTimerRuleId = rule.id
+        activeTimerPackage = pkg
+
+        val now = System.currentTimeMillis()
+        if (lastTimerEntryToastRuleId != rule.id || now - lastTimerEntryToastAtMs >= TIMER_ENTRY_TOAST_COOLDOWN_MS) {
+            lastTimerEntryToastRuleId = rule.id
+            lastTimerEntryToastAtMs = now
+            showToast(
+                getString(
+                    R.string.toast_timer_remaining_fmt,
+                    rule.name,
+                    TimerMilestoneHelper.formatDuration(initialRemainingSeconds),
+                ),
+            )
+        }
+
+        activeTimerJob = serviceScope.launch {
+            var remaining = initialRemainingSeconds
+            var used = initialUsedSeconds
+            val pm = getSystemService(POWER_SERVICE) as? PowerManager
+
+            while (isActive && masterEnabled && currentForegroundPackage == pkg) {
+                delay(1_000L)
+                if (!masterEnabled || currentForegroundPackage != pkg) break
+                if (pm?.isInteractive == false) break
+
+                val latestRule = cachedRules.firstOrNull { it.id == rule.id } ?: break
+                if (!latestRule.isEnabled || !latestRule.dailyAllowance.enabled) break
+
+                // Check if user granted an override while timer was running
+                val nowMs = System.currentTimeMillis()
+                if (cachedOverrides.any { it.ruleId == rule.id && it.isActiveAt(nowMs) }) break
+
+                analyticsRepository.incrementMeasuredFeatureSeconds(
+                    ruleId = rule.id,
+                    packageName = pkg,
+                    feature = latestRule.targetFeature,
+                    deltaSeconds = 1,
+                )
+
+                used += 1
+                val previousRemaining = remaining
+                remaining = latestRule.dailyAllowance.limitSeconds - used
+
+                when (TimerMilestoneHelper.milestoneFor(previousRemaining, remaining)) {
+                    TimerMilestone.ONE_MINUTE_LEFT -> showToast(
+                        getString(R.string.toast_timer_warning_min, latestRule.name),
+                    )
+                    TimerMilestone.FIFTEEN_SECONDS_LEFT -> showToast(
+                        getString(R.string.toast_timer_warning_sec, latestRule.name),
+                    )
+                    TimerMilestone.EXPIRED -> {
+                        val overridesUsed = analyticsRepository.getTodayOverrideCountsMap()[latestRule.id] ?: 0
+                        val remainingOverrides = (latestRule.overridePolicy.maxOverridesPerDay - overridesUsed).coerceAtLeast(0)
+                        val blockDecision = BlockDecision.Block(
+                            rule = latestRule,
+                            match = match,
+                            enforcement = latestRule.enforcementBehaviour,
+                            customMessage = latestRule.customMessage,
+                            canTemporaryOverride = latestRule.overridePolicy.allowTemporaryOverride && remainingOverrides > 0,
+                            remainingOverridesToday = remainingOverrides,
+                            reason = getString(R.string.toast_timer_expired_fmt, latestRule.name),
+                        )
+                        lastEnforcedAtMs = nowMs
+                        lastEnforcedRuleId = latestRule.id
+                        enforceBlock(blockDecision, emptyMap(), isTimerExpiry = true)
+                        break
+                    }
+                    TimerMilestone.NONE -> Unit
+                }
+            }
+
+            if (activeTimerRuleId == rule.id) {
+                activeTimerRuleId = null
+                activeTimerPackage = null
+                activeTimerJob = null
+            }
+        }
+    }
+
+    private fun stopActiveTimer() {
+        activeTimerJob?.cancel()
+        activeTimerJob = null
+        activeTimerRuleId = null
+        activeTimerPackage = null
     }
 
     private suspend fun enforceBlock(
         decision: BlockDecision.Block,
         nodeMap: Map<String, AccessibilityNodeInfo>,
+        isTimerExpiry: Boolean = false,
     ) {
         val rule = decision.rule
         val estMinutes = if (rule.targetFeature == TargetFeature.YOUTUBE_SHORTS ||
@@ -185,6 +302,13 @@ class BlockedAccessibilityService : AccessibilityService() {
         val message = decision.customMessage.ifBlank {
             getString(R.string.intervention_default_message)
         }
+
+        val toastText = if (isTimerExpiry) {
+            getString(R.string.toast_timer_expired_fmt, rule.name)
+        } else {
+            getString(R.string.toast_blocked_fmt, rule.name, message)
+        }
+        showToast(toastText)
 
         when (decision.enforcement) {
             EnforcementBehaviour.REDIRECT_SAFE_TAB_WITH_BANNER -> {
@@ -235,9 +359,29 @@ class BlockedAccessibilityService : AccessibilityService() {
                         durationMinutes = rule.overridePolicy.durationMinutes,
                     )
                     cachedOverrides = cachedOverrides + grant
+                    showToast(
+                        getString(
+                            R.string.toast_override_granted_fmt,
+                            rule.name,
+                            rule.overridePolicy.durationMinutes,
+                        ),
+                    )
                 }
             },
         )
+    }
+
+    private fun showToast(text: String) {
+        mainHandler.post {
+            val now = System.currentTimeMillis()
+            if (text == lastToastText && now - lastToastAtMs < TOAST_DEDUP_MS) return@post
+            lastToastText = text
+            lastToastAtMs = now
+            activeToast?.cancel()
+            activeToast = Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).also {
+                it.show()
+            }
+        }
     }
 
     private fun buildSnapshot(
@@ -296,11 +440,14 @@ class BlockedAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
+        stopActiveTimer()
         overlayController.dismiss()
     }
 
     override fun onDestroy() {
+        stopActiveTimer()
         _isConnected.value = false
+        mainHandler.post { activeToast?.cancel() }
         if (::overlayController.isInitialized) {
             overlayController.dismiss()
         }
@@ -314,6 +461,8 @@ class BlockedAccessibilityService : AccessibilityService() {
 
         private const val EVENT_THROTTLE_MS = 120L
         private const val ENFORCEMENT_COOLDOWN_MS = 1_200L
+        private const val TIMER_ENTRY_TOAST_COOLDOWN_MS = 20_000L
+        private const val TOAST_DEDUP_MS = 2_500L
         private const val MAX_TREE_DEPTH = 18
         private const val MAX_TREE_NODES = 250
 

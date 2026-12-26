@@ -205,12 +205,13 @@ fun BlockedApp(
                         val ytApp = installedApps.firstOrNull { it.packageName == "com.google.android.youtube" }
                         val ytRule = state.youtubeShortsRule
                         val usedSec = state.todayFeatureUsage
-                            .firstOrNull { it.featureType == TargetFeature.YOUTUBE_SHORTS.name }
+                            .firstOrNull { it.ruleId == ytRule?.id || it.featureType == TargetFeature.YOUTUBE_SHORTS.name }
                             ?.measuredSeconds ?: 0
                         YouTubeConfigScreen(
                             existingRule = ytRule,
                             youtubeAppInfo = ytApp,
                             usedSecondsToday = usedSec,
+                            onResetTimerToday = viewModel::resetRuleTimerToday,
                             onSave = { viewModel.saveRule(it) },
                             onBack = { navController.popBackStack() },
                         )
@@ -223,10 +224,15 @@ fun BlockedApp(
                         val pkg = URLDecoder.decode(backStack.arguments?.getString("pkg").orEmpty(), "UTF-8")
                         val info = installedApps.firstOrNull { it.packageName == pkg }
                         val appRules = state.rules.filter { it.targetPackage == pkg }
+                        val usedMap = state.todayFeatureUsage.associate { it.ruleId to it.measuredSeconds }
                         AppConfigScreen(
                             packageName = pkg,
                             appInfo = info,
                             rules = appRules,
+                            usedSecondsByRuleId = usedMap,
+                            onQuickSetTimer = viewModel::upsertAppQuickTimer,
+                            onQuickBlockApp = viewModel::upsertAppWholeBlock,
+                            onResetTimerToday = viewModel::resetRuleTimerToday,
                             onEditRule = { id -> navController.navigate("rule_editor/$id") },
                             onCreateRuleForApp = { p, label ->
                                 val encPkg = URLEncoder.encode(p, "UTF-8")
@@ -238,8 +244,10 @@ fun BlockedApp(
                     }
 
                     composable("rules") {
+                        val usedMap = state.todayFeatureUsage.associate { it.ruleId to it.measuredSeconds }
                         RulesScreen(
                             rules = state.rules,
+                            usedSecondsByRuleId = usedMap,
                             onToggleRule = viewModel::setRuleEnabled,
                             onEditRule = { id -> navController.navigate("rule_editor/$id") },
                             onCreateRule = { navController.navigate("rule_editor/new") },

@@ -28,7 +28,12 @@ import com.blocked.app.engine.PermissionHealth
 import com.blocked.app.engine.PermissionHealthMonitor
 import com.blocked.app.engine.UsageQueryResult
 import com.blocked.app.engine.UsageStatsMonitor
+import com.blocked.engine.model.BlockingMethod
 import com.blocked.engine.model.BlockingRule
+import com.blocked.engine.model.DailyAllowance
+import com.blocked.engine.model.EnforcementBehaviour
+import com.blocked.engine.model.OverridePolicy
+import com.blocked.engine.model.RuleSchedule
 import com.blocked.engine.model.TargetFeature
 import com.blocked.engine.templates.BlockingTemplate
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -188,6 +193,70 @@ class BlockedViewModel @Inject constructor(
 
     fun deleteRule(ruleId: String) {
         viewModelScope.launch { ruleRepository.deleteRule(ruleId) }
+    }
+
+    fun resetRuleTimerToday(ruleId: String) {
+        viewModelScope.launch {
+            analyticsRepository.resetDailyUsage(ruleId)
+            _messages.tryEmit(context.getString(R.string.timer_reset_done))
+        }
+    }
+
+    fun upsertAppQuickTimer(packageName: String, appLabel: String, limitMinutes: Int) {
+        viewModelScope.launch {
+            val existing = uiState.value.rules.firstOrNull {
+                it.targetPackage == packageName &&
+                    it.targetFeature == TargetFeature.WHOLE_APP &&
+                    it.blockingMethod == BlockingMethod.USAGE_LIMIT
+            }
+            val rule = (existing ?: BlockingRule(
+                id = ruleRepository.newRuleId(),
+                name = context.getString(R.string.app_cfg_timer_rule_name, appLabel),
+                targetPackage = packageName,
+                targetFeature = TargetFeature.WHOLE_APP,
+                blockingMethod = BlockingMethod.USAGE_LIMIT,
+                enforcementBehaviour = EnforcementBehaviour.BLOCK_OVERLAY,
+                schedule = RuleSchedule(alwaysActive = true),
+                overridePolicy = OverridePolicy(allowTemporaryOverride = true, durationMinutes = 5, maxOverridesPerDay = 2),
+                customMessage = context.getString(R.string.app_cfg_timer_default_msg, appLabel),
+                priority = 120,
+            )).copy(
+                isEnabled = true,
+                dailyAllowance = DailyAllowance(
+                    enabled = true,
+                    limitSeconds = limitMinutes.coerceIn(1, 240) * 60,
+                ),
+            )
+            ruleRepository.upsertRule(rule)
+            _messages.tryEmit(context.getString(R.string.timer_saved_msg, appLabel, limitMinutes))
+        }
+    }
+
+    fun upsertAppWholeBlock(packageName: String, appLabel: String) {
+        viewModelScope.launch {
+            val existing = uiState.value.rules.firstOrNull {
+                it.targetPackage == packageName &&
+                    it.targetFeature == TargetFeature.WHOLE_APP &&
+                    it.blockingMethod == BlockingMethod.ACCESSIBILITY_APP
+            }
+            val rule = (existing ?: BlockingRule(
+                id = ruleRepository.newRuleId(),
+                name = context.getString(R.string.app_cfg_block_rule_name, appLabel),
+                targetPackage = packageName,
+                targetFeature = TargetFeature.WHOLE_APP,
+                blockingMethod = BlockingMethod.ACCESSIBILITY_APP,
+                enforcementBehaviour = EnforcementBehaviour.BLOCK_OVERLAY,
+                schedule = RuleSchedule(alwaysActive = true),
+                overridePolicy = OverridePolicy(allowTemporaryOverride = true, durationMinutes = 5, maxOverridesPerDay = 2),
+                customMessage = context.getString(R.string.app_cfg_block_default_msg, appLabel),
+                priority = 150,
+            )).copy(
+                isEnabled = true,
+                dailyAllowance = DailyAllowance(enabled = false, limitSeconds = 0),
+            )
+            ruleRepository.upsertRule(rule)
+            _messages.tryEmit(context.getString(R.string.yt_saved_toast))
+        }
     }
 
     fun ensureYouTubeShortsRule(onCreated: (BlockingRule) -> Unit = {}) {
