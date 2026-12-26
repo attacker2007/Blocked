@@ -1,13 +1,20 @@
 package com.blocked.app.engine
 
 import android.accessibilityservice.AccessibilityService
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import com.blocked.app.MainActivity
 import com.blocked.app.R
 import com.blocked.app.data.local.prefs.BlockedPreferencesRepository
 import com.blocked.app.data.repository.AnalyticsRepository
@@ -79,6 +86,7 @@ class BlockedAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         overlayController = BlockingOverlayController(applicationContext)
+        promoteToForegroundService()
         _isConnected.value = true
 
         serviceScope.launch {
@@ -94,6 +102,47 @@ class BlockedAccessibilityService : AccessibilityService() {
         serviceScope.launch {
             analyticsRepository.observeActiveOverrides().collectLatest { grants ->
                 cachedOverrides = grants
+            }
+        }
+    }
+
+    private fun promoteToForegroundService() {
+        runCatching {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            val channel = NotificationChannel(
+                PROTECTION_CHANNEL_ID,
+                getString(R.string.protection_channel_name),
+                NotificationManager.IMPORTANCE_MIN,
+            ).apply {
+                description = getString(R.string.protection_channel_desc)
+                setShowBadge(false)
+            }
+            nm.createNotificationChannel(channel)
+
+            val openIntent = PendingIntent.getActivity(
+                this,
+                10,
+                Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            val notification = NotificationCompat.Builder(this, PROTECTION_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .setContentTitle(getString(R.string.protection_notification_title))
+                .setContentText(getString(R.string.protection_notification_body))
+                .setContentIntent(openIntent)
+                .setOngoing(true)
+                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_MIN)
+                .build()
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    PROTECTION_NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                )
+            } else {
+                startForeground(PROTECTION_NOTIFICATION_ID, notification)
             }
         }
     }
@@ -123,17 +172,30 @@ class BlockedAccessibilityService : AccessibilityService() {
         val root = try {
             rootInActiveWindow
         } catch (_: Exception) {
-            isEvaluating.set(false)
-            return
+            null
         }
 
-        if (root == null) {
+        val hasWholeAppRule = rules.any {
+            it.isEnabled && it.targetFeature == TargetFeature.WHOLE_APP && it.targetPackage == pkg
+        }
+        if (root == null && !hasWholeAppRule) {
             isEvaluating.set(false)
             return
         }
 
         val nodeMap = HashMap<String, AccessibilityNodeInfo>(64)
-        val snapshot = buildSnapshot(root, pkg, now, nodeMap)
+        val snapshot = if (root != null) {
+            buildSnapshot(root, pkg, now, nodeMap)
+        } else {
+            val pm = getSystemService(POWER_SERVICE) as? PowerManager
+            UiTreeSnapshot(
+                packageName = pkg,
+                timestampEpochMs = now,
+                nodes = emptyList(),
+                isPictureInPicture = false,
+                isScreenInteractive = pm?.isInteractive ?: true,
+            )
+        }
 
         serviceScope.launch {
             try {
@@ -328,6 +390,10 @@ class BlockedAccessibilityService : AccessibilityService() {
             }
 
             EnforcementBehaviour.BLOCK_OVERLAY -> {
+                // Always exit the restricted app first so blocking works reliably even when
+                // Android 14+/HyperOS restricts background Activity launches.
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                showBanner(rule, message, decision.canTemporaryOverride)
                 val intent = Intent(this, InterventionActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     putExtra(InterventionActivity.EXTRA_RULE_ID, rule.id)
@@ -337,7 +403,7 @@ class BlockedAccessibilityService : AccessibilityService() {
                     putExtra(InterventionActivity.EXTRA_CAN_OVERRIDE, decision.canTemporaryOverride)
                     putExtra(InterventionActivity.EXTRA_OVERRIDE_MINUTES, rule.overridePolicy.durationMinutes)
                 }
-                startActivity(intent)
+                runCatching { startActivity(intent) }
             }
 
             EnforcementBehaviour.VPN_NXDOMAIN -> Unit
@@ -439,6 +505,12 @@ class BlockedAccessibilityService : AccessibilityService() {
         )
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        stopActiveTimer()
+        _isConnected.value = false
+        return super.onUnbind(intent)
+    }
+
     override fun onInterrupt() {
         stopActiveTimer()
         overlayController.dismiss()
@@ -451,6 +523,7 @@ class BlockedAccessibilityService : AccessibilityService() {
         if (::overlayController.isInitialized) {
             overlayController.dismiss()
         }
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -459,6 +532,8 @@ class BlockedAccessibilityService : AccessibilityService() {
         private val _isConnected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 
+        private const val PROTECTION_CHANNEL_ID = "blocked_protection_channel"
+        private const val PROTECTION_NOTIFICATION_ID = 4101
         private const val EVENT_THROTTLE_MS = 120L
         private const val ENFORCEMENT_COOLDOWN_MS = 1_200L
         private const val TIMER_ENTRY_TOAST_COOLDOWN_MS = 20_000L

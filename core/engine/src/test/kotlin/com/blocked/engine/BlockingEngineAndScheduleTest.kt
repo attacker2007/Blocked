@@ -94,6 +94,22 @@ class BlockingEngineAndScheduleTest {
     }
 
     @Test
+    fun wholeAppRuleMatchesEvenWithEmptyUiTree() {
+        val rule = BlockingRule(
+            id = "app-block",
+            name = "Block Calculator",
+            targetPackage = "com.miui.calculator",
+            targetFeature = TargetFeature.WHOLE_APP,
+            blockingMethod = BlockingMethod.ACCESSIBILITY_APP,
+        )
+        val snap = UiTreeSnapshot("com.miui.calculator", timestampEpochMs = 1L, nodes = emptyList())
+        val ctx = EvaluationContext(nowEpochMs = 1L, localDayOfWeek = 1, localMinuteOfDay = 600)
+        val decision = engine.evaluate(listOf(rule), snap, ctx)
+        assertTrue(decision is BlockDecision.Block)
+        assertEquals("app-block", (decision as BlockDecision.Block).rule.id)
+    }
+
+    @Test
     fun templateCatalogIncludesAllRequiredTemplatesWithHonestMetadata() {
         val ids = TemplateCatalog.all.map { it.id }.toSet()
         assertTrue("tpl_youtube_shorts" in ids)

@@ -27,6 +27,7 @@ import com.blocked.app.R
 import com.blocked.app.data.local.db.DailyBlockCountTuple
 import com.blocked.app.engine.UsageQueryResult
 import com.blocked.app.ui.components.BlockedCard
+import com.blocked.app.ui.components.LabelWithHelp
 import com.blocked.app.ui.components.SectionHeader
 import com.blocked.app.ui.components.StatusPill
 import com.blocked.app.ui.theme.LocalBlockedColors
@@ -212,10 +213,11 @@ fun AnalyticsScreen(
 
         item {
             BlockedCard(containerColor = semantic.subtleSurface) {
-                Text(
+                LabelWithHelp(
                     text = stringResource(R.string.analytics_est_saved_label),
+                    helpTitle = stringResource(R.string.help_time_saved_title),
+                    helpDescription = stringResource(R.string.help_time_saved_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = stringResource(R.string.minutes_short, state.estimatedMinutesSavedToday),

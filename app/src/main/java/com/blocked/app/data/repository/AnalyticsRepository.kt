@@ -31,6 +31,9 @@ class AnalyticsRepository @Inject constructor(
     fun observeTodayEstimatedMinutesSaved(): Flow<Int> =
         analyticsDao.observeEstimatedMinutesSavedForDate(todayKey())
 
+    fun observeTodayShortFormBlockCount(): Flow<Int> =
+        analyticsDao.observeShortFormBlockCountForDate(todayKey())
+
     fun observeSevenDayTrend(): Flow<List<DailyBlockCountTuple>> =
         analyticsDao.observeDailyTrend(daysAgoKey(6))
 

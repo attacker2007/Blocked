@@ -73,6 +73,16 @@ interface AnalyticsDao {
 
     @Query(
         """
+        SELECT COUNT(*) FROM block_events
+        WHERE date_key = :dateKey
+          AND was_overridden = 0
+          AND feature_type IN ('YOUTUBE_SHORTS', 'INSTAGRAM_REELS', 'TIKTOK_FOR_YOU')
+        """,
+    )
+    fun observeShortFormBlockCountForDate(dateKey: String): Flow<Int>
+
+    @Query(
+        """
         SELECT date_key, COUNT(*) AS count, COALESCE(SUM(CASE WHEN was_overridden = 0 THEN estimated_minutes_saved ELSE 0 END), 0) AS estimated_minutes
         FROM block_events
         WHERE date_key >= :fromDateKey

@@ -349,4 +349,47 @@
     <string name="app_cfg_block_rule_name">Block %1$s</string>
     <string name="app_cfg_timer_default_msg">Daily timer for %1$s is up for today.</string>
     <string name="app_cfg_block_default_msg">%1$s is blocked by your active rule.</string>
+
+    <!-- Foreground Protection & Reconnect -->
+    <string name="protection_channel_name">Focus Protection Service</string>
+    <string name="protection_channel_desc">Keeps Blocked\'s local rule engine running in the background.</string>
+    <string name="protection_notification_title">Blocked Protection Running</string>
+    <string name="protection_notification_body">Keeping your rules active locally on-device.</string>
+    <string name="home_engine_disconnected">Service Stopped — Reconnect</string>
+    <string name="home_engine_disconnected_sub">Your device stopped the background service (common after closing from Recents). Toggle Blocked Focus Engine off/on in Accessibility Settings, and disable battery restriction / enable Autostart.</string>
+    <string name="status_reconnect">Reconnect</string>
+    <string name="rule_saved_toast">Rule saved: %1$s</string>
+
+    <!-- Contextual Help -->
+    <string name="help_button_cd">Help for %1$s</string>
+    <string name="help_priority_title">Rule priority (0–1000)</string>
+    <string name="help_priority_body">When two enabled rules match the same app or feature at the same time, the rule with the HIGHER priority number runs first.\n\nFor example, YouTube Shorts Guard defaults to 200 so it wins over a lower-priority rule (100).</string>
+    <string name="help_feature_title">Target feature / type</string>
+    <string name="help_feature_body">Choose what Blocked watches for:\n• YouTube Shorts / Reels / TikTok / Reddit: targets only that distracting feed while keeping normal app features open.\n• Browser URL Pattern: checks the browser address bar for paths like youtube.com/shorts/*.\n• Network Domain (DNS): blocks domain/subdomain lookups locally via VPN.\n• Whole Application: applies the block or timer to the entire app.</string>
+    <string name="help_method_title">Blocking method</string>
+    <string name="help_method_body">• Accessibility (Feature): detects specific screens inside an app (like Shorts) and navigates safely back.\n• Accessibility (App): detects when a restricted app is opened.\n• Local VPN DNS: answers blocked domains with NXDOMAIN on-device (offline-first).\n• Usage Limit: pairs foreground detection with a daily countdown timer.</string>
+    <string name="help_enforcement_title">Enforcement behaviour</string>
+    <string name="help_enforcement_body">• Go back + banner: presses Back and shows a Toast + calm banner.\n• Safe tab + banner: taps Home/Subscriptions when available (preserves regular videos &amp; audio).\n• Full block screen: returns you to the Home screen, shows a Toast, and displays the intervention screen.\n• Local NXDOMAIN: blocks network domain resolution silently on-device.</string>
+    <string name="help_mode_title">Block vs Daily timer</string>
+    <string name="help_mode_body">• Block completely: intervenes every time the rule matches.\n• Daily timer: lets you use the app or feature up to your daily limit. A live 1-second timer counts down while you\'re inside it, warns at 1 min and 15 s left, and blocks once time reaches zero.</string>
+    <string name="help_schedule_title">Schedule</string>
+    <string name="help_schedule_body">When Always active is off, the rule only applies between your chosen start and end hours. Overnight schedules (e.g. 22:00 to 07:00) are supported automatically.</string>
+    <string name="help_override_title">Temporary override</string>
+    <string name="help_override_body">Lets you grant yourself a brief emergency break when blocked, up to a daily maximum count. Overridden attempts do not add to Estimated time saved.</string>
+    <string name="help_exceptions_title">Whitelist / exceptions</string>
+    <string name="help_exceptions_body">Comma-separated items that bypass this rule:\n• Domains (e.g. docs.example.com)\n• URL patterns\n• YouTube channels/keywords (e.g. @crashcourse)\n• App package names\n\nExceptions always take precedence over blocks.</string>
+    <string name="help_time_saved_title">Measured vs Estimated time saved</string>
+    <string name="help_time_saved_body">Blocked counts real non-overridden short-form interventions (Measured). Estimated time saved multiplies that count by your \"Minutes per blocked Short\" setting, so adjusting the slider updates today\'s total immediately.</string>
+    <string name="help_perm_accessibility_title">Accessibility Service</string>
+    <string name="help_perm_accessibility_body">Required for feature-level blocking (YouTube Shorts, Reels, TikTok, Reddit, browser URLs) and app blocking. Processed strictly locally; password fields are always skipped.\n\nIf Android shows \"Service Stopped\", toggle Blocked Focus Engine off and back on.</string>
+    <string name="help_perm_usage_title">Usage Access</string>
+    <string name="help_perm_usage_body">Optional. Used solely on-device to show daily foreground app totals in Analytics.</string>
+    <string name="help_perm_vpn_title">Local VPN DNS Filter</string>
+    <string name="help_perm_vpn_body">Optional. Runs an on-device DNS sinkhole for explicit domain rules (returns NXDOMAIN offline without calling external DNS). Private DNS (DoT/853) or DoH may bypass port 53.</string>
+    <string name="help_perm_battery_title">Unrestricted battery &amp; Autostart</string>
+    <string name="help_perm_battery_body">Prevents Android and OEM task killers (especially Xiaomi HyperOS/MIUI) from shutting down Blocked when you swipe it from Recents. On Xiaomi, also enable Autostart and lock Blocked in Recents if needed.</string>
+    <string name="help_parental_title">Parental-control mode</string>
+    <string name="help_parental_body">Optional transparent mode protected by a local PBKDF2 PIN hash. Never performs covert tracking — child devices clearly display an active monitoring banner.</string>
+    <string name="help_cloud_title">Optional cloud sync</string>
+    <string name="help_cloud_body">Blocking always works 100% offline. Cloud sync is optional and only talks to an HTTPS Sync API you configure (backed by Neon PostgreSQL). No database credentials exist in this app.</string>
 </resources>

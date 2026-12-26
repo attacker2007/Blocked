@@ -41,6 +41,7 @@ import com.blocked.app.data.local.prefs.ThemeMode
 import com.blocked.app.engine.PermissionHealth
 import com.blocked.app.ui.components.BlockedCard
 import com.blocked.app.ui.components.EmptyStatePanel
+import com.blocked.app.ui.components.HelpInfoButton
 import com.blocked.app.ui.components.SectionHeader
 import com.blocked.app.ui.components.StatusPill
 import com.blocked.app.ui.components.label
@@ -66,6 +67,7 @@ fun HomeDashboardScreen(
     val semantic = LocalBlockedColors.current
     val masterOn = state.preferences.masterBlockingEnabled
     val needsSetup = !health.accessibilityEnabled
+    val needsReconnect = health.accessibilityNeedsReconnect
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -130,6 +132,13 @@ fun HomeDashboardScreen(
                         stringResource(R.string.home_engine_needs_setup_sub),
                         Icons.Rounded.Warning,
                     )
+                    needsReconnect -> HeroMeta(
+                        semantic.warningContainer,
+                        semantic.onWarningContainer,
+                        stringResource(R.string.home_engine_disconnected),
+                        stringResource(R.string.home_engine_disconnected_sub),
+                        Icons.Rounded.Warning,
+                    )
                     masterOn -> HeroMeta(
                         semantic.successContainer,
                         semantic.onSuccessContainer,
@@ -162,14 +171,18 @@ fun HomeDashboardScreen(
                                 Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.85f))
                             }
                         }
-                        if (!needsSetup) {
+                        if (!needsSetup && !needsReconnect) {
                             Switch(checked = masterOn, onCheckedChange = onToggleMaster)
                         }
                     }
-                    if (needsSetup) {
+                    if (needsSetup || needsReconnect) {
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = onOpenPermissions) {
-                            Text(stringResource(R.string.action_open_settings))
+                            Text(
+                                stringResource(
+                                    if (needsReconnect) R.string.status_reconnect else R.string.action_open_settings,
+                                ),
+                            )
                         }
                     }
                 }
@@ -205,6 +218,8 @@ fun HomeDashboardScreen(
                     badge = stringResource(R.string.badge_estimated),
                     isEstimated = true,
                     footnote = stringResource(R.string.home_est_note, state.preferences.estimatedMinutesPerShortBlock),
+                    helpTitle = stringResource(R.string.help_time_saved_title),
+                    helpDescription = stringResource(R.string.help_time_saved_body),
                 )
             }
 
@@ -337,6 +352,8 @@ private fun MetricCard(
     isEstimated: Boolean,
     modifier: Modifier = Modifier,
     footnote: String? = null,
+    helpTitle: String? = null,
+    helpDescription: String? = null,
 ) {
     val semantic = LocalBlockedColors.current
     BlockedCard(modifier = modifier) {
@@ -345,12 +362,19 @@ private fun MetricCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Row(
                 modifier = Modifier.weight(1f),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (helpTitle != null && helpDescription != null) {
+                    HelpInfoButton(title = helpTitle, description = helpDescription)
+                }
+            }
             StatusPill(
                 text = badge,
                 containerColor = if (isEstimated) semantic.warningContainer else semantic.infoContainer,

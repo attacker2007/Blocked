@@ -79,15 +79,15 @@ class BlockedViewModel @Inject constructor(
         preferencesRepository.preferences,
         ruleRepository.allRules,
         analyticsRepository.observeTodayBlockCount(),
-        analyticsRepository.observeTodayEstimatedMinutesSaved(),
+        analyticsRepository.observeTodayShortFormBlockCount(),
         analyticsRepository.observeSevenDayTrend(),
-    ) { prefs, rules, blockedToday, estMinutes, trend ->
+    ) { prefs, rules, blockedToday, shortFormBlocksToday, trend ->
         DashboardUiState(
             preferences = prefs,
             rules = rules,
             activeRulesCount = rules.count { it.isEnabled },
             blockedToday = blockedToday,
-            estimatedMinutesSavedToday = estMinutes,
+            estimatedMinutesSavedToday = shortFormBlocksToday * prefs.estimatedMinutesPerShortBlock,
             youtubeShortsRule = rules.firstOrNull { it.targetFeature == TargetFeature.YOUTUBE_SHORTS },
             sevenDayTrend = trend,
         )
@@ -182,7 +182,7 @@ class BlockedViewModel @Inject constructor(
         viewModelScope.launch {
             ruleRepository.upsertRule(rule)
             if (notify) {
-                _messages.tryEmit(context.getString(R.string.yt_saved_toast))
+                _messages.tryEmit(context.getString(R.string.rule_saved_toast, rule.name))
             }
         }
     }
@@ -255,7 +255,7 @@ class BlockedViewModel @Inject constructor(
                 dailyAllowance = DailyAllowance(enabled = false, limitSeconds = 0),
             )
             ruleRepository.upsertRule(rule)
-            _messages.tryEmit(context.getString(R.string.yt_saved_toast))
+            _messages.tryEmit(context.getString(R.string.rule_saved_toast, rule.name))
         }
     }
 

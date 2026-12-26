@@ -332,4 +332,45 @@
     <string name="app_cfg_block_rule_name">حظر %1$s</string>
     <string name="app_cfg_timer_default_msg">انتهى المؤقت اليومي لـ %1$s لهذا اليوم.</string>
     <string name="app_cfg_block_default_msg">%1$s محظور بواسطة قاعدتك النشطة.</string>
+
+    <string name="protection_channel_name">خدمة الحماية في الخلفية</string>
+    <string name="protection_channel_desc">تبقي محرك قواعد Blocked نشطاً محلياً في الخلفية.</string>
+    <string name="protection_notification_title">حماية Blocked تعمل</string>
+    <string name="protection_notification_body">القواعد نشطة محلياً على الجهاز.</string>
+    <string name="home_engine_disconnected">الخدمة متوقفة — أعد الاتصال</string>
+    <string name="home_engine_disconnected_sub">أوقف النظام خدمة الخلفية (شائع بعد الإغلاق من التطبيقات الأخيرة). أطفئ وأعد تشغيل Blocked Focus Engine في إمكانية الوصول، وعطّل تقييد البطارية.</string>
+    <string name="status_reconnect">إعادة اتصال</string>
+    <string name="rule_saved_toast">تم حفظ القاعدة: %1$s</string>
+
+    <string name="help_button_cd">مساعدة لـ %1$s</string>
+    <string name="help_priority_title">أولوية القاعدة (0–1000)</string>
+    <string name="help_priority_body">عندما تطابق قاعدتان نفس التطبيق أو الميزة في الوقت نفسه، تُطبّق القاعدة ذات الرقم الأعلى أولاً.\n\nمثال: أولوية YouTube Shorts الافتراضية 200 لتتقدم على القواعد العادية (100).</string>
+    <string name="help_feature_title">الميزة / النوع المستهدف</string>
+    <string name="help_feature_body">اختر ما يراقبه Blocked:\n• YouTube Shorts / Reels / TikTok / Reddit: يستهدف الخلاصة المشتتة فقط.\n• نمط رابط المتصفح: يفحص شريط العنوان لمسارات مثل youtube.com/shorts/*.\n• نطاق الشبكة (DNS): يحظر النطاقات محلياً عبر VPN.\n• التطبيق بالكامل: يطبّق الحظر أو المؤقت على التطبيق كله.</string>
+    <string name="help_method_title">طريقة الحظر</string>
+    <string name="help_method_body">• إمكانية الوصول (ميزة): يكتشف الشاشة المحددة ويعود بأمان.\n• إمكانية الوصول (تطبيق): يكتشف فتح التطبيق المقيد.\n• مرشح DNS محلي: يرد بـ NXDOMAIN محلياً بدون إنترنت.\n• حد الاستخدام: يجمع الكشف مع مؤقت يومي تنازلي.</string>
+    <string name="help_enforcement_title">سلوك التنفيذ</string>
+    <string name="help_enforcement_body">• رجوع + إشعار: يضغط رجوع ويعرض رسالة وتنبيهاً.\n• تبويب آمن + إشعار: ينتقل للرئيسية أو الاشتراكات.\n• شاشة حظر كاملة: يعيدك للشاشة الرئيسية ويعرض شاشة التقييد.\n• NXDOMAIN محلي: يمنع حل النطاق بصمت على الجهاز.</string>
+    <string name="help_mode_title">الحظر أم المؤقت اليومي</string>
+    <string name="help_mode_body">• حظر بالكامل: يتدخل في كل مرة تطابق فيها القاعدة.\n• مؤقت يومي: يسمح بالاستخدام حتى حدك اليومي مع عدّاد فعلي بالثواني وتنبيه قبل دقيقة و15 ثانية.</string>
+    <string name="help_schedule_title">الجدول الزمني</string>
+    <string name="help_schedule_body">عند إيقاف \"نشط دائماً\"، تعمل القاعدة فقط بين وقت البدء والانتهاء. يدعم النوافذ الليلية تلقائياً.</string>
+    <string name="help_override_title">التجاوز المؤقت</string>
+    <string name="help_override_body">يتيح لك استراحة قصيرة طارئة بحد أقصى يومي. المحاولات المتجاوزة لا تُحسب ضمن الوقت التقديري الموفّر.</string>
+    <string name="help_exceptions_title">الاستثناءات / القائمة البيضاء</string>
+    <string name="help_exceptions_body">قائمة مفصولة بفاصلة تتجاوز القاعدة (نطاقات، روابط، قنوات/كلمات، أو حزم تطبيقات). الاستثناءات لها الأولوية دائماً.</string>
+    <string name="help_time_saved_title">الوقت المُقاس مقابل التقديري</string>
+    <string name="help_time_saved_body">يحسب Blocked عدد عمليات الحظر الفعلية للمحتوى القصير (مُقاس)، ثم يضربه في إعداد \"الدقائق التقديرية\" ليتحدث المجموع فوراً.</string>
+    <string name="help_perm_accessibility_title">خدمة إمكانية الوصول</string>
+    <string name="help_perm_accessibility_body">مطلوبة لحظر الميزات والتطبيقات محلياً. تُتخطى حقول كلمات المرور دائماً. إذا ظهرت \"الخدمة متوقفة\" أطفئ الخدمة وأعد تشغيلها.</string>
+    <string name="help_perm_usage_title">الوصول للاستخدام</string>
+    <string name="help_perm_usage_body">اختياري. يُستخدم محلياً لعرض إجمالي وقت التطبيقات في الإحصائيات.</string>
+    <string name="help_perm_vpn_title">مرشح DNS المحلي (VPN)</string>
+    <string name="help_perm_vpn_body">اختياري. يحظر النطاقات المحددة محلياً دون خادم DNS خارجي.</string>
+    <string name="help_perm_battery_title">بطارية غير مقيدة والتشغيل التلقائي</string>
+    <string name="help_perm_battery_body">يمنع النظام (خاصة Xiaomi HyperOS) من إيقاف الخدمة عند إغلاق التطبيق من الأخيرة. فعّل أيضاً التشغيل التلقائي إن توفر.</string>
+    <string name="help_parental_title">وضع الرقابة الأبوية</string>
+    <string name="help_parental_body">وضع اختياري شفاف محمي برمز PIN مجزأ بـ PBKDF2 بدون تتبع خفي.</string>
+    <string name="help_cloud_title">المزامنة السحابية الاختيارية</string>
+    <string name="help_cloud_body">الحظر يعمل دائماً بدون إنترنت. المزامنة اختيارية مع خادم HTTPS الخاص بك المدعوم بـ Neon PostgreSQL.</string>
 </resources>

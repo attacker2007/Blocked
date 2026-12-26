@@ -42,6 +42,8 @@ import com.blocked.app.data.local.prefs.ParentalModeRole
 import com.blocked.app.data.local.prefs.ThemeMode
 import com.blocked.app.engine.PermissionHealth
 import com.blocked.app.ui.components.BlockedCard
+import com.blocked.app.ui.components.HelpInfoButton
+import com.blocked.app.ui.components.LabelWithHelp
 import com.blocked.app.ui.components.StatusPill
 import com.blocked.app.ui.theme.LocalBlockedColors
 import kotlin.math.roundToInt
@@ -112,17 +114,24 @@ fun SettingsScreen(
                 Spacer(Modifier.height(10.dp))
                 PermissionRow(
                     label = stringResource(R.string.settings_perm_accessibility),
-                    granted = health.accessibilityEnabled,
+                    granted = health.coreBlockingReady,
+                    statusOverride = if (health.accessibilityNeedsReconnect) stringResource(R.string.status_reconnect) else null,
+                    helpTitle = stringResource(R.string.help_perm_accessibility_title),
+                    helpDescription = stringResource(R.string.help_perm_accessibility_body),
                     onClick = onOpenAccessibilitySettings,
                 )
                 PermissionRow(
                     label = stringResource(R.string.settings_perm_usage),
                     granted = health.usageAccessGranted,
+                    helpTitle = stringResource(R.string.help_perm_usage_title),
+                    helpDescription = stringResource(R.string.help_perm_usage_body),
                     onClick = onOpenUsageSettings,
                 )
                 PermissionRow(
                     label = stringResource(R.string.settings_perm_battery),
                     granted = health.batteryOptimizationIgnored,
+                    helpTitle = stringResource(R.string.help_perm_battery_title),
+                    helpDescription = stringResource(R.string.help_perm_battery_body),
                     onClick = onOpenBatterySettings,
                 )
                 Spacer(Modifier.height(8.dp))
@@ -132,7 +141,12 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_vpn_toggle), style = MaterialTheme.typography.bodyMedium)
+                        LabelWithHelp(
+                            text = stringResource(R.string.settings_vpn_toggle),
+                            helpTitle = stringResource(R.string.help_perm_vpn_title),
+                            helpDescription = stringResource(R.string.help_perm_vpn_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                         Text(
                             text = stringResource(if (vpnRunning) R.string.settings_vpn_active else R.string.settings_vpn_stopped),
                             style = MaterialTheme.typography.bodySmall,
@@ -182,8 +196,10 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(
+                LabelWithHelp(
                     text = "${stringResource(R.string.settings_est_minutes)}: ${prefs.estimatedMinutesPerShortBlock}",
+                    helpTitle = stringResource(R.string.help_time_saved_title),
+                    helpDescription = stringResource(R.string.help_time_saved_body),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Slider(
@@ -226,7 +242,11 @@ fun SettingsScreen(
 
         // Parental-Control Mode (Opt-in)
         item {
-            Text(stringResource(R.string.settings_section_parental), style = MaterialTheme.typography.titleMedium)
+            LabelWithHelp(
+                text = stringResource(R.string.settings_section_parental),
+                helpTitle = stringResource(R.string.help_parental_title),
+                helpDescription = stringResource(R.string.help_parental_body),
+            )
         }
         item {
             BlockedCard {
@@ -284,7 +304,11 @@ fun SettingsScreen(
 
         // Cloud Sync (Optional Neon HTTPS API)
         item {
-            Text(stringResource(R.string.settings_section_cloud), style = MaterialTheme.typography.titleMedium)
+            LabelWithHelp(
+                text = stringResource(R.string.settings_section_cloud),
+                helpTitle = stringResource(R.string.help_cloud_title),
+                helpDescription = stringResource(R.string.help_cloud_body),
+            )
         }
         item {
             BlockedCard {
@@ -413,6 +437,9 @@ fun SettingsScreen(
 private fun PermissionRow(
     label: String,
     granted: Boolean,
+    statusOverride: String? = null,
+    helpTitle: String? = null,
+    helpDescription: String? = null,
     onClick: () -> Unit,
 ) {
     val semantic = LocalBlockedColors.current
@@ -424,9 +451,14 @@ private fun PermissionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = label, style = MaterialTheme.typography.bodyMedium)
+                if (helpTitle != null && helpDescription != null) {
+                    HelpInfoButton(title = helpTitle, description = helpDescription)
+                }
+            }
             StatusPill(
-                text = stringResource(if (granted) R.string.status_granted else R.string.status_missing),
+                text = statusOverride ?: stringResource(if (granted) R.string.status_granted else R.string.status_missing),
                 containerColor = if (granted) semantic.successContainer else semantic.warningContainer,
                 contentColor = if (granted) semantic.onSuccessContainer else semantic.onWarningContainer,
             )

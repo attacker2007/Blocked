@@ -46,6 +46,7 @@ import com.blocked.app.data.repository.InstalledAppInfo
 import com.blocked.app.data.repository.RuleRepository
 import com.blocked.app.ui.components.BlockedCard
 import com.blocked.app.ui.components.CompatibilityBadge
+import com.blocked.app.ui.components.LabelWithHelp
 import com.blocked.app.ui.theme.LocalBlockedColors
 import com.blocked.engine.evaluator.TimerMilestoneHelper
 import com.blocked.engine.model.BlockingMethod
@@ -179,10 +180,10 @@ fun YouTubeConfigScreen(
             // Mode Selection (Block All vs Daily Allowance)
             item {
                 BlockedCard {
-                    Text(
+                    LabelWithHelp(
                         text = stringResource(R.string.yt_mode_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        helpTitle = stringResource(R.string.help_mode_title),
+                        helpDescription = stringResource(R.string.help_mode_body),
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -286,9 +287,10 @@ fun YouTubeConfigScreen(
             // Schedule
             item {
                 BlockedCard {
-                    Text(
+                    LabelWithHelp(
                         text = stringResource(R.string.yt_schedule_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        helpTitle = stringResource(R.string.help_schedule_title),
+                        helpDescription = stringResource(R.string.help_schedule_body),
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -330,9 +332,10 @@ fun YouTubeConfigScreen(
             // Temporary Override & Custom Message
             item {
                 BlockedCard {
-                    Text(
+                    LabelWithHelp(
                         text = stringResource(R.string.yt_override_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        helpTitle = stringResource(R.string.help_override_title),
+                        helpDescription = stringResource(R.string.help_override_body),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),

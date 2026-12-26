@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import com.blocked.app.R
 import com.blocked.app.ui.components.BlockedCard
 import com.blocked.app.ui.components.EmptyStatePanel
+import com.blocked.app.ui.components.HelpInfoButton
+import com.blocked.app.ui.components.LabelWithHelp
 import com.blocked.app.ui.components.StatusPill
 import com.blocked.app.ui.components.label
 import com.blocked.app.ui.theme.LocalBlockedColors
@@ -329,6 +331,12 @@ fun RuleEditorScreen(
                         value = priority,
                         onValueChange = { priority = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.editor_priority)) },
+                        trailingIcon = {
+                            HelpInfoButton(
+                                title = stringResource(R.string.help_priority_title),
+                                description = stringResource(R.string.help_priority_body),
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -338,7 +346,11 @@ fun RuleEditorScreen(
 
             item {
                 BlockedCard {
-                    Text(stringResource(R.string.yt_mode_title), style = MaterialTheme.typography.titleMedium)
+                    LabelWithHelp(
+                        text = stringResource(R.string.yt_mode_title),
+                        helpTitle = stringResource(R.string.help_mode_title),
+                        helpDescription = stringResource(R.string.help_mode_body),
+                    )
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
@@ -378,7 +390,11 @@ fun RuleEditorScreen(
 
             item {
                 BlockedCard {
-                    Text(stringResource(R.string.editor_feature), style = MaterialTheme.typography.titleMedium)
+                    LabelWithHelp(
+                        text = stringResource(R.string.editor_feature),
+                        helpTitle = stringResource(R.string.help_feature_title),
+                        helpDescription = stringResource(R.string.help_feature_body),
+                    )
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TargetFeature.entries.forEach { f ->
@@ -410,7 +426,11 @@ fun RuleEditorScreen(
                     }
 
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.editor_method), style = MaterialTheme.typography.titleMedium)
+                    LabelWithHelp(
+                        text = stringResource(R.string.editor_method),
+                        helpTitle = stringResource(R.string.help_method_title),
+                        helpDescription = stringResource(R.string.help_method_body),
+                    )
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         BlockingMethod.entries.forEach { m ->
@@ -423,7 +443,11 @@ fun RuleEditorScreen(
                     }
 
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.editor_enforcement), style = MaterialTheme.typography.titleMedium)
+                    LabelWithHelp(
+                        text = stringResource(R.string.editor_enforcement),
+                        helpTitle = stringResource(R.string.help_enforcement_title),
+                        helpDescription = stringResource(R.string.help_enforcement_body),
+                    )
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         EnforcementBehaviour.entries.forEach { e ->
@@ -479,6 +503,12 @@ fun RuleEditorScreen(
                         value = exceptionsText,
                         onValueChange = { exceptionsText = it },
                         label = { Text(stringResource(R.string.editor_exceptions)) },
+                        trailingIcon = {
+                            HelpInfoButton(
+                                title = stringResource(R.string.help_exceptions_title),
+                                description = stringResource(R.string.help_exceptions_body),
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(10.dp))
@@ -499,7 +529,13 @@ fun RuleEditorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(R.string.editor_schedule_always), modifier = Modifier.weight(1f))
+                        LabelWithHelp(
+                            text = stringResource(R.string.editor_schedule_always),
+                            helpTitle = stringResource(R.string.help_schedule_title),
+                            helpDescription = stringResource(R.string.help_schedule_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
                         Switch(checked = alwaysActive, onCheckedChange = { alwaysActive = it })
                     }
                     if (!alwaysActive) {
@@ -533,7 +569,13 @@ fun RuleEditorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(R.string.editor_override_toggle), modifier = Modifier.weight(1f))
+                        LabelWithHelp(
+                            text = stringResource(R.string.editor_override_toggle),
+                            helpTitle = stringResource(R.string.help_override_title),
+                            helpDescription = stringResource(R.string.help_override_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
                         Switch(checked = allowOverride, onCheckedChange = { allowOverride = it })
                     }
                     if (allowOverride) {
